@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Generar iconos PWA</title>
+<style>
+body { font-family: system-ui, sans-serif; padding: 24px; background: #eefaf7; }
+.btns { display: flex; gap: 12px; margin-bottom: 16px; }
+button { padding: 10px 16px; border-radius: 8px; border: 0; background: #0f766e; color: #fff; font-weight: 700; cursor: pointer; }
+canvas { border: 1px solid #cbd5e1; border-radius: 16px; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="btns">
+<button id="b192">Descargar icon-192.png</button>
+<button id="b512">Descargar icon-512.png</button>
+</div>
+<canvas id="cv" width="512" height="512"></canvas>
+
+<script>
+function dibujarIcono(size) {
+const c = document.createElement("canvas");
+c.width = size;
+c.height = size;
+const ctx = c.getContext("2d");
+
+const grad = ctx.createLinearGradient(0, 0, size, size);
+grad.addColorStop(0, "#14b8a6");
+grad.addColorStop(1, "#0f766e");
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, size, size);
+
+ctx.strokeStyle = "rgba(255,255,255,0.22)";
+ctx.lineWidth = size * 0.03;
+ctx.strokeRect(size * 0.09, size * 0.09, size * 0.82, size * 0.82);
+
+ctx.fillStyle = "#ffffff";
+ctx.font = 700 ${Math.round(size * 0.24)}px system-ui, sans-serif;
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillText("NAP", size * 0.5, size * 0.45);
+
+ctx.font = 600 ${Math.round(size * 0.11)}px system-ui, sans-serif;
+ctx.fillText("TORRES", size * 0.5, size * 0.69);
+return c;
+}
+
+function descargar(size, nombre) {

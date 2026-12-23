@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<title>SDB de Cajas NAP | Torres.net</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+body {
+font-family: 'Segoe UI', Arial, sans-serif;
+background: linear-gradient(135deg, #4ecdc4, #ffffff);
+color: #2d3748;
+padding: 20px;
+}
+.contenedor {
+max-width: 950px;
+margin: 0 auto;
+background: white;
+padding: 25px;
+border-radius: 15px;
+box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+h1 {
+text-align: center;
+color: #2c7a7b;
+margin-bottom: 25px;
+}
+.grupo {
+margin-bottom: 15px;
+}
+label {
+display: block;
+margin-bottom: 5px;
+font-weight: 600;
+}
+input, select, textarea {
+width: 100%;
+padding: 10px;
+border: 1px solid #cbd5e0;
+border-radius: 8px;
+font-size: 15px;
+}
+.botones {
+display: flex;
+gap: 12px;
+flex-wrap: wrap;
+margin: 20px 0;
+}
+button {
+padding: 11px 18px;
+border: none;
+border-radius: 8px;
+font-weight: bold;
+cursor: pointer;
+font-size: 15px;
+}
+#btnGuardar { background-color: #2f855a; color: white; }
+#btnEditar { background-color: #2b6cb0; color: white; }
+#btnEliminar { background-color: #c53030; color: white; }
+#btnExportar { background-color: #d69e2e; color: white; }
+#btnImportar { background-color: #805ad5; color: white; }
+table {
+width: 100%;
+border-collapse: collapse;
+margin-top: 20px;
+}
+th, td {
+border: 1px solid #e2e8f0;
+padding: 10px;
+text-align: center;
+}
+th {
+background-color: #2c7a7b;
+color: white;
+}
+.puertos {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 8px;
+margin-top:8px;
+}
+.puerto-item {
+padding:8px;
+border:1px solid #ccc;
+border-radius:6px;
+text-align:center;
+}
+.buscador {
+margin-bottom:20px;
+}
+.aviso {
+padding: 12px;
+border-radius: 8px;
+font-weight: bold;
+text-align: center;
+margin:15px 0;
+display:none;
+}
+.aviso-uno {
+background-color: #fef5e7;
+color: #b45309;
+border: 1px solid #f6ad55;
+}
+.aviso-llena {
+background-color: #fed7d7;
+color: #c53030;
+border: 1px solid #fc8181;
+}
+</style>
+</head>
+<body>
+<div class="contenedor">
+<h1>📡 SDB de Cajas NAP</h1>
+
+<div id="avisoUno" class="aviso aviso-uno">⚠️ ¡Solo queda 1 puerto disponible!</div>
+<div id="avisoLlena" class="aviso aviso-llena">🚫 ¡LA CAJA NAP ESTÁ COMPLETAMENTE LLENA!</div>
+
+<div class="grupo buscador">
+<label>🔍 Buscar:</label>
+<input type="text" id="buscar" placeholder="Buscar por código, sector, gps, hilo...">
+</div>
+
+<div class="grupo">
+<label>Código de la caja NAP:</label>
+<input type="text" id="codigo">
+</div>
+
+<div class="grupo">
+<label>Sector:</label>
+<input type="text" id="sector">
+</div>
+
+<div class="grupo">
+<label>📍 GPS (Coordenadas):</label>
+<input type="text" id="gps">
+</div>
+
+<div class="grupo">
+<label>Tipo de conexión:</label>
+<select id="conexion">
+<option value="">Seleccionar</option>
+<option value="APC">APC</option>
+<option value="UPC">UPC</option>
+<option value="FUSIÓN">FUSIÓN</option>
+</select>
+</div>
+
+<div class="grupo">
+<label>Hilo utilizado:</label>
+<input type="text" id="hilo">
+</div>
+
+<div class="grupo">
+<label>Potencia (dBm):</label>
+<input type="number" id="potencia">
+</div>
+
+<div class="grupo">
+<label>Puertos:</label>
+<div class="puertos">
+<div class="puerto-item"><input type="checkbox" id="p1" onchange="verificarPuertos()"> Puerto 1</div>
+<div class="puerto-item"><input type="checkbox" id="p2" onchange="verificarPuertos()"> Puerto 2</div>
+<div class="puerto-item"><input type="checkbox" id="p3" onchange="verificarPuertos()"> Puerto 3</div>
+<div class="puerto-item"><input type="checkbox" id="p4" onchange="verificarPuertos()"> Puerto 4</div>
+<div class="puerto-item"><input type="checkbox" id="p5" onchange="verificarPuertos()"> Puerto 5</div>
+<div class="puerto-item"><input type="checkbox" id="p6" onchange="verificarPuertos()"> Puerto 6</div>
+<div class="puerto-item"><input type="checkbox" id="p7" onchange="verificarPuertos()"> Puerto 7</div>
+<div class="puerto-item"><input type="checkbox" id="p8" onchange="verificarPuertos()"> Puerto 8</div>
+</div>
+</div>
+
+<div class="botones">
+<button id="btnGuardar">💾 Guardar</button>
+<button id="btnEditar">✏️ Editar</button>
+<button id="btnEliminar">🗑️ Eliminar</button>
+<button id="btnExportar">📤 Exportar JSON</button>
+<button id="btnImportar">📥 Importar JSON</button>
+</div>
+
+<input type="file" id="archivoImportar" style="display:none" accept=".json">
+
+<table id="tabla">
+<thead>
+<tr>
+<th>Código</th>
+<th>Sector</th>
+<th>📍 GPS</th>
+<th>Conexión</th>
+<th>Hilo</th>
+<th>Potencia dBm</th>
+<th>Puertos</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+<script>
+let datos = JSON.parse(localStorage.getItem("cajasNap")) || [];
+let indiceEdicion = null;
+
+function verificarPuertos(){
+let contador = 0;
+for(let i=1; i<=8; i++){
+if(document.getElementById("p"+i).checked) contador++;
+}
+document.getElementById("avisoUno").style.display = "none";
+document.getElementById("avisoLlena").style.display = "none";
+
+if(contador === 7){
+document.getElementById("avisoUno").style.display = "block";
+}
+if(contador === 8){
+document.getElementById("avisoLlena").style.display = "block";
+}
+}
+
+function renderizar() {
+const textoBusqueda = document.getElementById("buscar").value.toLowerCase();
+const cuerpo = document.querySelector("#tabla tbody");
+cuerpo.innerHTML = "";
+
+const filtrados = datos.filter(item => {
+return item.codigo.toLowerCase().includes(textoBusqueda) ||
+item.sector.toLowerCase().includes(textoBusqueda) ||
+item.gps.toLowerCase().includes(textoBusqueda) ||
+item.conexion.toLowerCase().includes(textoBusqueda) ||
+item.hilo.toLowerCase().includes(textoBusqueda);
+});
+
+filtrados.forEach((item) => {
+const indiceOriginal = datos.indexOf(item);
+const fila = document.createElement("tr");
+fila.innerHTML = `
+<td>${item.codigo}</td>
+<td>${item.sector}</td>
+<td>${item.gps}</td>
+<td>${item.conexion}</td>
+<td>${item.hilo}</td>
+<td>${item.potencia}</td>
+<td>${item.puertos.join(", ")}</td>
+`;
+fila.onclick = () => cargarEdicion(indiceOriginal);
+cuerpo.appendChild(fila);
+});
+}
+
+function guardar() {
+const puertosSeleccionados = [];
+for(let i=1; i<=8; i++){
+if(document.getElementById("p"+i).checked) puertosSeleccionados.push("Puerto "+i);
+}
+
+const nuevo = {
+codigo: document.getElementById("codigo").value,
+sector: document.getElementById("sector").value,
+gps: document.getElementById("gps").value,
+conexion: document.getElementById("conexion").value,
+hilo: document.getElementById("hilo").value,
+potencia: document.getElementById("potencia").value,
+puertos: puertosSeleccionados
+};
+
+if(indiceEdicion === null){
+datos.push(nuevo);
+}else{
+datos[indiceEdicion] = nuevo;
+indiceEdicion = null;
+}
+localStorage.setItem("cajasNap", JSON.stringify(datos));
+limpiar();
+renderizar();
+}
+
+function cargarEdicion(i){
+indiceEdicion = i;
+const item = datos[i];
+document.getElementById("codigo").value = item.codigo;
+document.getElementById("sector").value = item.sector;
+document.getElementById("gps").value = item.gps;
+document.getElementById("conexion").value = item.conexion;
+document.getElementById("hilo").value = item.hilo;
+document.getElementById("potencia").value = item.potencia;
+
+for(let p=1; p<=8; p++){
+document.getElementById("p"+p).checked = item.puertos.includes("Puerto "+p);
+}
+verificarPuertos();
+}
+
+function eliminar(){
+if(indiceEdicion !== null){
+datos.splice(indiceEdicion, 1);
+indiceEdicion = null;
+localStorage.setItem("cajasNap", JSON.stringify(datos));
+limpiar();
+renderizar();
+}
+}
+
+function limpiar(){
+document.getElementById("codigo").value = "";
+document.getElementById("sector").value = "";
+document.getElementById("gps").value = "";
+document.getElementById("conexion").value = "";
+document.getElementById("hilo").value = "";
+document.getElementById("potencia").value = "";
+for(let i=1; i<=8; i++) document.getElementById("p"+i).checked = false;
+document.getElementById("avisoUno").style.display = "none";
+document.getElementById("avisoLlena").style.display = "none";
+}
+
+function exportar(){
+const blob = new Blob([JSON.stringify(datos, null, 2)], {type:"application/json"});
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "cajas_nap.json";
+a.click();
+}
+
+function importar(e){
+const lector = new FileReader();
+lector.onload = function(ev){
+try{
+datos = JSON.parse(ev.target.result);
+localStorage.setItem("cajasNap", JSON.stringify(datos));
+renderizar();
+alert("✅ Datos importados correctamente!");
+}catch(error){
+alert("❌ El archivo no es un JSON válido");
+}
+}
+lector.readAsText(e.target.files[0]);
+}
+
+document.getElementById("btnGuardar").onclick = guardar;
+document.getElementById("btnEditar").onclick = ()=>{};
+document.getElementById("btnEliminar").onclick = eliminar;
+document.getElementById("btnExportar").onclick = exportar;
+document.getElementById("btnImportar").onclick = ()=>document.getElementById("archivoImportar").click();
+document.getElementById("archivoImportar").onchange = importar;
+document.getElementById("buscar").oninput = renderizar;
+
+renderizar();
+</script>
+</body>
+</html>
