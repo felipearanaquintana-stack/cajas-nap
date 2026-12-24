@@ -7,11 +7,7 @@
     <meta name="theme-color" content="#0f766e">
     <title>SDB de Cajas NAP | Torres.net</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background: linear-gradient(135deg, #4ecdc4, #ffffff);
@@ -26,19 +22,9 @@
             border-radius: 15px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
         }
-        h1 {
-            text-align: center;
-            color: #2c7a7b;
-            margin-bottom: 25px;
-        }
-        .grupo {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-        }
+        h1 { text-align: center; color: #2c7a7b; margin-bottom: 25px; }
+        .grupo { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; }
         input, select {
             width: 100%;
             padding: 10px;
@@ -75,10 +61,7 @@
             padding: 10px;
             text-align: center;
         }
-        th {
-            background-color: #2c7a7b;
-            color: white;
-        }
+        th { background-color: #2c7a7b; color: white; }
         .puertos {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -91,9 +74,7 @@
             border-radius: 6px;
             text-align: center;
         }
-        .buscador {
-            margin-bottom: 20px;
-        }
+        .buscador { margin-bottom: 20px; }
         .aviso {
             padding: 12px;
             border-radius: 8px;
@@ -183,7 +164,7 @@
             <button id="btnImportar">📥 Importar JSON</button>
         </div>
 
-        <input type="file" id="archivoImportar" style="display:none" accept=".json">
+        <input type="file" id="archivoImportar" style="display:none" accept=".json,.txt">
 
         <table id="tabla">
             <thead>
@@ -212,20 +193,14 @@
             }
             document.getElementById("avisoUno").style.display = "none";
             document.getElementById("avisoLlena").style.display = "none";
-
-            if(contador === 7){
-                document.getElementById("avisoUno").style.display = "block";
-            }
-            if(contador === 8){
-                document.getElementById("avisoLlena").style.display = "block";
-            }
+            if(contador === 7) document.getElementById("avisoUno").style.display = "block";
+            if(contador === 8) document.getElementById("avisoLlena").style.display = "block";
         }
 
         function renderizar() {
             const textoBusqueda = document.getElementById("buscar").value.toLowerCase();
             const cuerpo = document.querySelector("#tabla tbody");
             cuerpo.innerHTML = "";
-
             const filtrados = datos.filter(item => {
                 return item.codigo.toLowerCase().includes(textoBusqueda) ||
                        item.sector.toLowerCase().includes(textoBusqueda) ||
@@ -233,7 +208,6 @@
                        item.conexion.toLowerCase().includes(textoBusqueda) ||
                        item.hilo.toLowerCase().includes(textoBusqueda);
             });
-
             filtrados.forEach((item) => {
                 const indiceOriginal = datos.indexOf(item);
                 const fila = document.createElement("tr");
@@ -256,7 +230,6 @@
             for(let i=1; i<=8; i++){
                 if(document.getElementById("p"+i).checked) puertosSeleccionados.push("Puerto "+i);
             }
-
             const nuevo = {
                 codigo: document.getElementById("codigo").value,
                 sector: document.getElementById("sector").value,
@@ -266,7 +239,6 @@
                 potencia: document.getElementById("potencia").value,
                 puertos: puertosSeleccionados
             };
-
             if(indiceEdicion === null){
                 datos.push(nuevo);
             }else{
@@ -287,7 +259,6 @@
             document.getElementById("conexion").value = item.conexion;
             document.getElementById("hilo").value = item.hilo;
             document.getElementById("potencia").value = item.potencia;
-
             for(let p=1; p<=8; p++){
                 document.getElementById("p"+p).checked = item.puertos.includes("Puerto "+p);
             }
@@ -322,26 +293,42 @@
             const a = document.createElement("a");
             a.href = url;
             a.download = "cajas_nap.json";
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert("✅ Archivo exportado correctamente");
         }
 
         function importar(e){
+            const archivo = e.target.files[0];
+            if(!archivo) return;
+            
             const lector = new FileReader();
             lector.onload = function(ev){
                 try{
-                    let contenido = ev.target.result.trim();
-                    datos = JSON.parse(contenido);
+                    let contenido = ev.target.result;
+                    // Limpiar caracteres invisibles y espacios extra
+                    contenido = contenido.replace(/^\uFEFF/, '').trim();
+                    const datosImportados = JSON.parse(contenido);
+                    
+                    // Validar que sea un array
+                    if(!Array.isArray(datosImportados)){
+                        throw new Error("No es una lista de datos");
+                    }
+                    
+                    datos = datosImportados;
                     localStorage.setItem("cajasNap", JSON.stringify(datos));
                     renderizar();
                     alert("✅ Datos importados correctamente!");
                 }catch(error){
-                    alert("❌ El archivo no es un JSON válido");
-                    console.error(error);
+                    console.error("Error:", error.message);
+                    alert("❌ Archivo inválido. Usa primero el botón 📤 Exportar JSON para crear el archivo de respaldo.");
                 }
+                // Limpiar el input para permitir importar el mismo archivo otra vez
+                e.target.value = "";
             };
-            if(e.target.files[0]){
-                lector.readAsText(e.target.files[0]);
-            }
+            lector.readAsText(archivo);
         }
 
         document.getElementById("btnGuardar").onclick = guardar;
